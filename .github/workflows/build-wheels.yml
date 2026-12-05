@@ -33,12 +33,12 @@ jobs:
       
       - run: |
           pip install build
-          python -m build --wheel --outdir wheelhouse
+          python -m build --wheel --outdir dist
       
       - uses: actions/upload-artifact@v4
         with:
           name: cibw-wheels-pure
-          path: wheelhouse/*.whl
+          path: dist/*.whl
 
 
   build-wheels:
