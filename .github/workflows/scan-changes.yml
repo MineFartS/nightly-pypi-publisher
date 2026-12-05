@@ -25,6 +25,10 @@ jobs:
           fetch-depth: 1
           submodules: recursive
       
+      - id: fetch_tags
+        run: |
+          git fetch --tags --force
+            
       - id: verify
         run: |
           if [ -z "$(git tag --points-at HEAD)" ]; then
