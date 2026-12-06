@@ -31,12 +31,6 @@ jobs:
 
       steps:
 
-        - uses: actions/checkout@v4
-          with:
-            ref: ${{ inputs.commit_sha }}
-            submodules: recursive
-        - run: mkdir -p dist
-
         - uses: actions/download-artifact@v4
           with:
             pattern: cibw-wheels-*
