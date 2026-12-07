@@ -3,24 +3,50 @@ name: Build-Wheels
 
 on:
   workflow_call:
-
     inputs:
 
       commit_sha:
         required: true
         type: string
 
-      is_pure_py:
-        required: true
-        type: string
-
 
 jobs:
 
+  build-wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+          submodules: recursive
+
+      - uses: pypa/cibuildwheel@v4.3.5
+        env:
+          CIBW_BUILD: cp312-win_amd64 cp312-manylinux_x86_64 cp313-win_amd64 cp313-manylinux_x86_64 cp314-win_amd64 cp314-manylinux_x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cibw-wheels-${{ matrix.os }}
+          path: ./wheelhouse/*.whl
+
   build-wheels-pure:
-    if: inputs.is_pure_py == 'true'
+    needs: build-wheels
+    if: ${{ always() && needs.build-wheels.result != 'success' }}
+    permissions:
+      actions: write
+      contents: read
     runs-on: ubuntu-latest
     steps:
+
+      - uses: geekyeggo/delete-artifact@v6
+        with:
+          name: cibw-wheels-*
+          failOnError: false
 
       - uses: actions/checkout@v4
         with:
@@ -39,27 +65,4 @@ jobs:
         with:
           name: cibw-wheels-pure
           path: dist/*.whl
-
-
-  build-wheels:
-    if: inputs.is_pure_py == 'false'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [windows-latest, ubuntu-latest]    
-    steps:
-
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha }}
-          submodules: recursive
-
-      - uses: pypa/cibuildwheel@v4.3.5
-        env:
-          CIBW_BUILD: cp312-win_amd64 cp312-manylinux_x86_64 cp313-win_amd64 cp313-manylinux_x86_64 cp314-win_amd64 cp314-manylinux_x86_64
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cibw-wheels-${{ matrix.os }}
-          path: ./wheelhouse/*.whl
 
