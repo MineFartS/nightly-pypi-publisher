@@ -26,9 +26,9 @@ jobs:
       contents: write
   
     outputs:
-      version_iso: ${{ steps.meta.outputs.ver }}
-      commit_sha: ${{ steps.meta.outputs.sha }}
-      is_pure_py: ${{ steps.meta.outputs.pure }}
+      version_iso: ${{ steps.ver.outputs.ver }}
+      commit_sha:  ${{ steps.sha.outputs.sha }}
+      is_pure_py:  ${{ steps.pure.outputs.pure }}
   
     steps:
 
@@ -40,16 +40,19 @@ jobs:
         with:
           python-version: '3.12'
         
-      - run: |
+      - id: ver
+        run: |
           pip install hatch
           VER=$(hatch version | tail -n 1)
           echo "ver=$VER" >> $GITHUB_OUTPUT
 
-      - run: |
+      - id: sha
+        run: |
           SHA=$(git rev-parse HEAD)
           echo "sha=$SHA" >> $GITHUB_OUTPUT
 
-      - run: |
+      - id: pure
+        run: |
           if [ -n "$(find . -type f -name "*.cpp" -print -quit)" ]; then
             echo "pure=false" >> $GITHUB_OUTPUT
           else
