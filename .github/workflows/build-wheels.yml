@@ -15,9 +15,10 @@ jobs:
   build-wheels:
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+    outputs:
+      outcome: ${{ steps.cibw.outcome }}
     steps:
 
       - uses: actions/checkout@v4
@@ -25,18 +26,22 @@ jobs:
           ref: ${{ inputs.commit_sha }}
           submodules: recursive
 
-      - uses: pypa/cibuildwheel@v4.3.5
+      - id: cibw
+        continue-on-error: true
+        uses: pypa/cibuildwheel@v4.3.5
         env:
           CIBW_BUILD: cp312-win_amd64 cp312-manylinux_x86_64 cp313-win_amd64 cp313-manylinux_x86_64 cp314-win_amd64 cp314-manylinux_x86_64
 
-      - uses: actions/upload-artifact@v4
+      - if: steps.cibw.outcome == 'success'
+        uses: actions/upload-artifact@v4
         with:
           name: cibw-wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
 
+
   build-wheels-pure:
     needs: build-wheels
-    if: ${{ always() && needs.build-wheels.result != 'success' }}
+    if: needs.build-wheels.outputs.outcome != 'success'
     permissions:
       actions: write
       contents: read
