@@ -21,6 +21,8 @@ permissions:
 jobs:
   build-and-publish:
     uses: minefarts/nightly-pypi-publisher/.github/workflows/run.yml@main
+    with:
+      is_pure_py: true
     secrets:
       PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
 

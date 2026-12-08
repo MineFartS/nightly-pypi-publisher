@@ -3,6 +3,12 @@ name: Nightly Build Reusable Pipeline
 
 on:
   workflow_call:
+
+    inputs:
+      is_pure_py:
+        required: true
+        type: boolean
+
     secrets:
       PYPI_API_TOKEN:
         required: true
@@ -23,7 +29,7 @@ jobs:
     uses: ./.github/workflows/build-wheels.yml
     with:
       commit_sha: ${{ needs.prepare-version.outputs.commit_sha }}
-      is_pure_py: ${{ needs.prepare-version.outputs.is_pure_py }}
+      is_pure_py: ${{ inputs.is_pure_py }}
 
   publish:
     needs: [prepare-version, build-wheels]
