@@ -17,7 +17,6 @@ on:
 permissions:
   contents: write
   id-token: write
-  actions: write
 
 jobs:
   build-and-publish:

@@ -12,6 +12,9 @@ on:
       commit_sha:
         value: ${{ jobs.prepare-version.outputs.commit_sha }}
 
+      is_pure_py:
+        value: ${{ jobs.prepare-version.outputs.is_pure_py }}
+
 
 jobs:
 
@@ -25,6 +28,7 @@ jobs:
     outputs:
       version_iso: ${{ steps.ver.outputs.ver }}
       commit_sha:  ${{ steps.sha.outputs.sha }}
+      is_pure_py:  ${{ steps.pure.outputs.pure }}
   
     steps:
 
@@ -46,4 +50,12 @@ jobs:
         run: |
           SHA=$(git rev-parse HEAD)
           echo "sha=$SHA" >> $GITHUB_OUTPUT
+
+      - id: pure
+        run: |
+          if [ -n "$(find . -type f -name "*.cpp" -print -quit)" ]; then
+            echo "pure=false" >> $GITHUB_OUTPUT
+          else
+            echo "pure=true" >> $GITHUB_OUTPUT
+          fi
 
